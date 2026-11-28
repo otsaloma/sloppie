@@ -20,6 +20,7 @@ import sys
 
 from argparse import ArgumentParser
 from gi.repository import Gio
+from gi.repository import GLib
 from gi.repository import Gtk
 
 class Application(Gtk.Application):
@@ -31,6 +32,10 @@ class Application(Gtk.Application):
         self.set_flags(Gio.ApplicationFlags.HANDLES_OPEN)
         self.connect("activate", self._on_activate)
         self.connect("open", self._on_open)
+        action = Gio.SimpleAction(name="focus-terminal",
+                                  parameter_type=GLib.VariantType("(si)"))
+        action.connect("activate", self._on_focus_terminal_activate)
+        self.add_action(action)
 
     def do_local_command_line(self, arguments):
         try:
@@ -56,6 +61,11 @@ class Application(Gtk.Application):
             self._window = slop.Window()
             self.add_window(self._window)
         self._window.present()
+
+    def _on_focus_terminal_activate(self, action, target):
+        path, index = target.unpack()
+        self._window.present()
+        self._window.focus_terminal(path, index)
 
     def _on_open(self, app, files, n_files, hint):
         self.activate()

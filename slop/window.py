@@ -94,6 +94,11 @@ class Window(Gtk.ApplicationWindow):
                 return self._show_task(task)
         self._open_task(repository, setup)
 
+    def focus_terminal(self, path, index):
+        """Show the task at `path` with focus in terminal `index`."""
+        self.open_task(path)
+        self._page.focus(f"terminal-{index}")
+
     def _open_task(self, repository, setup=None):
         task = slop.TaskPage(repository, setup)
         task.connect("changed", self._on_task_changed)

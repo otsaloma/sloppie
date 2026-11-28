@@ -372,6 +372,9 @@ class TaskPage(Gtk.Overlay):
         # HIGH only changes queue order. Urgent banners stay until dismissed,
         # and GNotification has no transient flag, so withdraw ours below.
         notification.set_priority(Gio.NotificationPriority.URGENT)
+        notification.set_default_action_and_target(
+            "app.focus-terminal",
+            GLib.Variant("(si)", (str(self.repository.root), index)))
         application = window.get_application()
         notification_id = f"{self.repository.root}-terminal-{index}"
         application.send_notification(notification_id, notification)

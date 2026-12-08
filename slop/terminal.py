@@ -77,6 +77,7 @@ class Terminal(Vte.Terminal):
         self._command = None
         self._command_group = None
         self._command_started = None
+        self._input_time = -1
         self._pid = None
         self._poll_source = None
         self._spawned = False
@@ -86,6 +87,7 @@ class Terminal(Vte.Terminal):
         self._init_shortcuts()
         self._init_poll()
         self.connect("child-exited", self._on_child_exited)
+        self.connect("commit", self._on_commit)
         # A shell per terminal when first shown, as starting all at once
         # would run a repository's direnv initialization — a cloud login,
         # say — three times in parallel.
@@ -261,7 +263,10 @@ class Terminal(Vte.Terminal):
                 command, self._command = self._command, None
                 if command in AGENTS:
                     self._store_resume_command(command)
-                self.emit("command-finished", command)
+                # Input this recent, given the poll interval, likely
+                # ended the command, needing no alert.
+                if time.monotonic() - self._input_time > 6:
+                    self.emit("command-finished", command)
         else:
             if group != self._command_group:
                 self._command_group = group
@@ -434,3 +439,6 @@ class Terminal(Vte.Terminal):
         if self.get_root() is None: return
         self.reset(True, True)
         self._spawn()
+
+    def _on_commit(self, terminal, text, size):
+        self._input_time = time.monotonic()
